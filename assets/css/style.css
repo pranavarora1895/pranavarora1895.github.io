@@ -1458,6 +1458,72 @@ ul.skill-tags li.skill-tag {
   height: auto;
 }
 
+.featured-card--media {
+  padding: 1.75rem;
+}
+
+.project-media-trigger {
+  position: relative;
+  display: block;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(20, 157, 221, 0.18);
+  box-shadow: 0 8px 28px rgba(23, 59, 108, 0.12);
+  line-height: 0;
+  cursor: zoom-in;
+  background: #0b1220;
+  text-decoration: none;
+}
+
+.project-media-trigger:focus-visible {
+  outline: 2px solid #149ddd;
+  outline-offset: 3px;
+}
+
+.project-media {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(62vh, 520px);
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 0.35s ease;
+}
+
+.project-media-trigger:hover .project-media,
+.project-media-trigger:focus-visible .project-media {
+  transform: scale(1.02);
+}
+
+.project-media-expand {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(11, 18, 32, 0.78);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+.project-media-expand i {
+  font-size: 1rem;
+}
+
+@media (max-width: 991.98px) {
+  .project-media {
+    max-height: min(48vh, 420px);
+  }
+}
+
 .subsection-title {
   font-size: 1.35rem;
   font-weight: 700;

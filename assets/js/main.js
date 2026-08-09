@@ -191,10 +191,13 @@
   });
 
   /**
-   * Initiate portfolio lightbox 
+   * Initiate portfolio / project media lightbox
    */
   const portfolioLightbox = GLightbox({
-    selector: '.portfolio-lightbox'
+    selector: '.portfolio-lightbox',
+    touchNavigation: true,
+    loop: false,
+    autoplayVideos: true
   });
 
   /**
