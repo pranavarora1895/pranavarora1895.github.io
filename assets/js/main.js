@@ -131,9 +131,11 @@
   const typed = select('.typed')
   if (typed) {
     let typed_strings = typed.getAttribute('data-typed-items')
-    typed_strings = typed_strings.split(',')
+    typed_strings = typed_strings.split(',').map(s => s.trim())
     new Typed('.typed', {
       strings: typed_strings,
+      // Plain text: default 'html' treats '&' as an entity and skips the rest of the phrase
+      contentType: 'null',
       loop: true,
       typeSpeed: 100,
       backSpeed: 50,
