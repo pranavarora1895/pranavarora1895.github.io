@@ -540,16 +540,43 @@ async function picture() {
   const blob = await new Promise(done => c.toBlob(done, 'image/png'));
   return new File([blob], 'pranav-arora.png', { type: 'image/png' });
 }
-document.getElementById('share').addEventListener('click', () => {
+// The card flies out of the share icon and turns to face the visitor. It goes back the same way.
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), icon = document.getElementById('share');
+function fly(back) {
+  const a = icon.getBoundingClientRect(), b = card.getBoundingClientRect();
+  const dx = a.x + a.width / 2 - b.x - b.width / 2, dy = a.y + a.height / 2 - b.y - b.height / 2;
+  const frames = [
+    { transform: `perspective(1100px) translate(${dx}px, ${dy}px) scale(.08) rotateY(-200deg)`, opacity: 0 },
+    { opacity: 1, offset: .25 },
+    { transform: 'perspective(1100px) translate(0, 0) scale(1) rotateY(0deg)', opacity: 1 },
+  ];
+  const time = { duration: back ? 380 : 850, easing: back ? 'ease-in' : 'cubic-bezier(.2, .9, .25, 1.04)', direction: back ? 'reverse' : 'normal', fill: back ? 'forwards' : 'none' };
+  card.animate([{ opacity: 0 }, { opacity: 1 }], { ...time, pseudoElement: '::backdrop' });
+  return card.animate(frames, time);
+}
+let leaving;
+function hide() {
+  if (leaving) return;
+  if (calm.matches) return card.close();
+  leaving = fly(true);
+  leaving.finished.finally(() => {
+    card.close();
+    for (const a of card.getAnimations()) a.cancel();
+    leaving = null;
+  });
+}
+card.addEventListener('cancel', e => { e.preventDefault(); hide(); });
+icon.addEventListener('click', () => {
   say.textContent = '';
   card.showModal();
+  if (!calm.matches) fly();
   ready();
 });
 // The picture is made ahead of time, because a phone only allows sharing right after a tap.
 addEventListener('load', () => setTimeout(ready, 1500));
 card.addEventListener('click', async e => {
   const act = e.target.closest('button')?.value;
-  if (e.target === card || act === 'close') return card.close();
+  if (e.target === card || act === 'close') return hide();
   if (act === 'share') {
     const data = { title: 'Pranav Arora', text: 'Pranav Arora, ' + role, url: page }, all = { ...data, files: [card.file] };
     try { await navigator.share(card.file && navigator.canShare?.(all) ? all : data); }
@@ -562,8 +589,14 @@ card.addEventListener('click', async e => {
   if (act === 'save') {
     await ready();
     if (!card.file) { say.textContent = 'The picture is not available here. Copy the link or scan the code.'; return; }
+    // Phones block or hide downloads, so there the share menu saves the picture (Save image, Photos, Files).
+    const only = { files: [card.file] };
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.(only)) {
+      try { return await navigator.share(only); }
+      catch (err) { if (err.name === 'AbortError') return; }
+    }
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(card.file), download: card.file.name });
-    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
 });
 card.querySelector('[value=share]').hidden = !navigator.share;
