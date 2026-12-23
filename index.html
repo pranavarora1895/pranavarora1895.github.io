@@ -86,7 +86,7 @@ button.btn{border:0;font:inherit;font-weight:500;cursor:pointer}.me .btn.q{backg
 dialog{width:min(380px,100vw - 32px);max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:var(--r3);background:var(--panel);color:var(--ink)}dialog::backdrop{background:#0d060fcc}dialog .in{padding:22px}dialog .in::before,dialog .in::after{background-size:240px auto}dialog .in::before{background-position:-20px 30px}dialog .in :is(b,.who span,.url){width:fit-content;background:var(--panel);box-shadow:0 0 6px 4px var(--panel)}
 .who{display:flex;align-items:center;gap:14px;padding-right:36px}.who img{width:64px;height:64px;object-fit:cover;object-position:50% 18%;flex:none}.who b{display:block;font:var(--h);font-stretch:var(--st);font-size:clamp(18px,5.4vw,22px);line-height:1.2;white-space:nowrap}.who span{display:block;text-wrap:balance;color:var(--soft);font-size:15px;line-height:1.35}
 .x{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:var(--soft);cursor:pointer}.x:hover{color:var(--ink)}.qr{width:min(76%,46dvh);margin:18px auto 0;background:var(--key);fill:var(--bg)}.url{margin:12px auto 0;text-align:center;color:var(--hi);font-weight:600;font-size:19px}
-.acts{display:flex;gap:8px;margin-top:14px}.acts .btn{flex:1 1 auto;justify-content:center;padding:0 10px;min-height:44px;font-size:15px;white-space:nowrap}.acts [hidden]{display:none}.say{min-height:1.5em;margin-top:8px;text-align:center;color:var(--soft);font-size:15px}
+.acts{display:flex;gap:8px;margin-top:14px}.acts .btn{flex:1 1 auto;justify-content:center;padding:0 10px;min-height:44px;font-size:15px;white-space:nowrap}.acts [hidden]{display:none}@media(pointer:coarse){.acts [value=save]{display:none}}.say{min-height:1.5em;margin-top:8px;text-align:center;color:var(--soft);font-size:15px}
 /* phone: name, title and buttons share one column, and the portrait runs the full height beside them */
 @media(max-width:600px){.top{--ph:clamp(100px,32vw,190px);grid-template-columns:minmax(0,1fr) var(--ph);gap:16px;align-items:stretch}.top img{height:100%;min-height:calc(var(--ph)*1.25);object-fit:cover;object-position:50% 20%}.me{padding-top:0;container-type:inline-size}.me h1{font-size:13.8cqw;white-space:nowrap}.me .lead{font-size:clamp(1rem,4.7vw,1.25rem);line-height:1.35;margin:10px 0 auto}.me .row{gap:8px;flex-wrap:nowrap;margin-top:16px}nav .w a.btn,.me .btn{min-height:0;padding:8px 14px;font-size:.875rem;line-height:1.4}.me .btn{flex:1 1 auto;justify-content:center;white-space:nowrap;padding:8px clamp(3px,1.9vw,14px);font-size:clamp(.75rem,3.45vw,.875rem)}.me .btn.sh{flex:0 0 36px;padding:0}.me .btn.sh svg{width:18px}}@media(max-width:359px){.top{--ph:92px;gap:12px}.me .row{gap:6px}}
 @media(max-width:600px){.past ul{grid-template-columns:1fr}.past,.before{padding-inline:18px}.windy .s4{left:0;top:23px}#energy .chart{height:auto;aspect-ratio:2.25}.windy .s2{left:calc(56% + 7px);top:3%}.windy .s3{top:auto;bottom:47%}.cost{font-size:14px}.cost strong{padding:0 9px}.art path{stroke-width:.7}.art path[stroke-width="2.6"]{stroke-width:1.7}.art .sig{stroke-width:2.4}.lay li{grid-template-columns:1fr}.p{border-radius:var(--r3)}
@@ -590,12 +590,6 @@ card.addEventListener('click', async e => {
   if (act === 'save') {
     await ready();
     if (!card.file) { say.textContent = 'The picture is not available here. Copy the link or scan the code.'; return; }
-    // Phones block or hide downloads, so there the share menu saves the picture (Save image, Photos, Files).
-    const only = { files: [card.file] };
-    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.(only)) {
-      try { return await navigator.share(only); }
-      catch (err) { if (err.name === 'AbortError') return; }
-    }
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(card.file), download: card.file.name });
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
